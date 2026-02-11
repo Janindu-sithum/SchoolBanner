@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Unit - GOD LEVEL EDITION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Gemunu+Libre:wght@400;700&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020204; --accent: #00f2fe; --glass: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.1); }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+
+        @media (min-width: 1024px) { body { flex-direction: row; height: 100vh; overflow: hidden; } }
+
+        .sidebar { width: 100%; padding: 20px; background: rgba(0,0,0,0.95); backdrop-filter: blur(50px); border-bottom: 1px solid var(--border); overflow-y: auto; }
+        @media (min-width: 1024px) { .sidebar { width: 420px; border-bottom: none; border-right: 1px solid var(--border); height: 100vh; } }
+
+        .main-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 15px; background: #000; }
+        .canvas-container { position: relative; border-radius: 8px; box-shadow: 0 40px 100px rgba(0,0,0,1); line-height: 0; }
+        canvas { max-width: 100%; max-height: 85vh; border-radius: 4px; touch-action: none; }
+
+        .control-group { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+        label { font-size: 10px; text-transform: uppercase; color: var(--accent); font-weight: 800; display: block; margin-bottom: 10px; letter-spacing: 1.5px; }
+        
+        input[type="text"], select { width: 100%; background: #000; border: 1px solid var(--border); color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+        input[type="color"] { width: 100%; height: 40px; background: none; border: 1px solid var(--border); cursor: pointer; border-radius: 8px; }
+
+        .slider-row { margin-bottom: 15px; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 4px; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+        .btn-premium { background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000; border: none; padding: 18px; border-radius: 14px; width: 100%; font-weight: 800; cursor: pointer; font-size: 14px; text-transform: uppercase; }
+        .tool-btn { background: #111; color: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 10px; width: 100%; cursor: pointer; }
+        .tool-active { background: #ff4757; border-color: #ff4757; }
+
+        .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .chip { background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 8px; border-radius: 6px; font-size: 9px; text-align: center; cursor: pointer; }
+        
+        h2 { margin: 0 0 20px 0; font-weight: 800; letter-spacing: -1.5px; font-size: 26px; text-align: center; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>GOD LEVEL <span style="color: #fff;">MAX</span></h2>
+    
+    <div class="control-group">
+        <label>1. Main Content</label>
+        <button class="tool-btn" onclick="document.getElementById('imgIn').click()">📸 Select Main Photo</button>
+        <input type="file" id="imgIn" hidden>
+    </div>
+
+    <div class="control-group">
+        <label>2. Banner & Text Geometry</label>
+        <div class="slider-row">
+            <div class="slider-header"><span>Banner Height</span><span id="bhVal">18%</span></div>
+            <input type="range" id="bannerH" min="5" max="40" value="18" oninput="render()">
+        </div>
+        <div class="slider-row">
+            <div class="slider-header"><span>Text Size</span><span id="tsVal">35%</span></div>
+            <input type="range" id="textSize" min="10" max="100" value="35" oninput="render()">
+        </div>
+        <label>Text Color</label>
+        <input type="color" id="textColor" value="#ffffff" oninput="render()">
+    </div>
+
+    <div class="control-group">
+        <label>3. Logo Scaling</label>
+        <div class="slider-row">
+            <div class="slider-header"><span>MD Logo (Left)</span><span id="sz1Val">80%</span></div>
+            <input type="range" id="size1" min="5" max="350" value="80" oninput="render()">
+        </div>
+        <div class="slider-row">
+            <div class="slider-header"><span>School Logo (Right)</span><span id="sz2Val">80%</span></div>
+            <input type="range" id="size2" min="5" max="350" value="80" oninput="render()">
+        </div>
+    </div>
+
+    <div class="control-group">
+        <label>4. Advanced Tuning</label>
+        <div class="slider-row">
+            <div class="slider-header"><span>Exposure</span><span id="bVal">100%</span></div>
+            <input type="range" id="bright" min="0" max="250" value="100" oninput="render()">
+        </div>
+        <button id="brushBtn" class="tool-btn" onclick="toggleBrush()">🖌 Selective Brightness: OFF</button>
+    </div>
+
+    <div class="control-group">
+        <label>5. Banner Style & Font</label>
+        <select id="bannerStyle" onchange="render()">
+            <option value="none">🚫 NONE (Clean Image)</option>
+            <option value="dark_grad" selected>Premium Dark Fade</option>
+            <option value="glass">Frosted Glass</option>
+            <option value="luxury">Luxury Gold Line</option>
+            <option value="neon">Neon Border</option>
+        </select>
+        
+        <select id="fontSelect" onchange="render()" style="margin-top:10px">
+            <option value="'Plus Jakarta Sans'">English Bold</option>
+            <option value="'Gemunu Libre'">Sinhala Gemunu</option>
+            <option value="'Noto Sans Sinhala'">Sinhala Modern</option>
+        </select>
+        
+        <input type="text" id="bannerText" placeholder="ටයිප් කරන්න / Text here..." oninput="render()" style="margin-top:10px">
+    </div>
+
+    <div class="control-group">
+        <label>6. Quick Presets</label>
+        <div class="preset-grid" id="filterList"></div>
+    </div>
+
+    <button class="btn-premium" onclick="exportHQ()">Export God Level 4K</button>
+</aside>
+
+<main class="main-stage">
+    <div class="canvas-container">
+        <canvas id="canvas"></canvas>
+    </div>
+</main>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let mainImg = new Image(), l1 = new Image(), l2 = new Image();
+    let isBrush = false, activeFilter = 'none';
+
+    // LOGO ASSIGNMENT
+    const LOGO_LEFT = 'MD.png';
+    const LOGO_RIGHT = 'school.png';
+
+    const presets = [
+        { name: 'Vivid', css: 'saturate(1.8) contrast(1.1)' },
+        { name: 'Dramatic', css: 'contrast(1.6) brightness(0.8)' },
+        { name: 'B&W', css: 'grayscale(1) contrast(1.5)' },
+        { name: 'HDR', css: 'contrast(1.6) saturate(1.5)' }
+    ];
+
+    window.onload = () => {
+        const fl = document.getElementById('filterList');
+        presets.forEach(p => {
+            const d = document.createElement('div');
+            d.className = 'chip'; d.innerText = p.name;
+            d.onclick = () => { activeFilter = p.css; render(); };
+            fl.appendChild(d);
+        });
+
+        // Load Static Logos
+        l1.src = LOGO_LEFT;
+        l2.src = LOGO_RIGHT;
+        l1.onload = l2.onload = () => render();
+
+        document.getElementById('imgIn').onchange = (e) => {
+            const r = new FileReader();
+            r.onload = (ev) => { 
+                mainImg.onload = () => {
+                    canvas.width = mainImg.width;
+                    canvas.height = mainImg.height;
+                    render();
+                };
+                mainImg.src = ev.target.result;
+            };
+            r.readAsDataURL(e.target.files[0]);
+        };
+    };
+
+    function render() {
+        if(!mainImg.src) return;
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+
+        // Update UI Text
+        document.getElementById('bVal').innerText = document.getElementById('bright').value + "%";
+        document.getElementById('sz1Val').innerText = document.getElementById('size1').value + "%";
+        document.getElementById('sz2Val').innerText = document.getElementById('size2').value + "%";
+        document.getElementById('bhVal').innerText = document.getElementById('bannerH').value + "%";
+        document.getElementById('tsVal').innerText = document.getElementById('textSize').value + "%";
+
+        const b = document.getElementById('bright').value / 100;
+        ctx.filter = `${activeFilter} brightness(${b})`;
+        ctx.drawImage(mainImg, 0, 0);
+        ctx.filter = 'none';
+
+        if(document.getElementById('bannerStyle').value !== 'none') {
+            drawGodBanner();
+        }
+    }
+
+    function drawGodBanner() {
+        const style = document.getElementById('bannerStyle').value;
+        const text = document.getElementById('bannerText').value;
+        const font = document.getElementById('fontSelect').value;
+        const textColor = document.getElementById('textColor').value;
+        const bannerPct = document.getElementById('bannerH').value / 100;
+        const textSizePct = document.getElementById('textSize').value / 100;
+        
+        const h = canvas.height * bannerPct;
+        const y = canvas.height - h;
+
+        ctx.save();
+        // Background Styles
+        if(style === 'dark_grad') {
+            let g = ctx.createLinearGradient(0, y, 0, canvas.height);
+            g.addColorStop(0, 'transparent'); g.addColorStop(1, '#000');
+            ctx.fillStyle = g;
+        } else if(style === 'glass') {
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        } else if(style === 'luxury') {
+            ctx.fillStyle = '#000'; ctx.fillRect(0, y, canvas.width, h);
+            ctx.fillStyle = '#D4AF37'; ctx.fillRect(0, y, canvas.width, h*0.05);
+        } else if(style === 'neon') {
+            ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            ctx.strokeStyle = '#00f2fe'; ctx.lineWidth = 5; ctx.strokeRect(0, y, canvas.width, h);
+        }
+        ctx.fillRect(0, y, canvas.width, h);
+
+        // Logos
+        const s1 = (h * 0.7) * (document.getElementById('size1').value / 100);
+        const s2 = (h * 0.7) * (document.getElementById('size2').value / 100);
+
+        if(l1.complete) ctx.drawImage(l1, 40, y + (h-s1)/2, s1, s1);
+        if(l2.complete) ctx.drawImage(l2, canvas.width - s2 - 40, y + (h-s2)/2, s2, s2);
+
+        // Text with custom color & size
+        if(text) {
+            ctx.fillStyle = textColor;
+            ctx.font = `bold ${h * textSizePct}px ${font}`;
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 10;
+            ctx.fillText(text, canvas.width/2, y + (h/1.6));
+        }
+        ctx.restore();
+    }
+
+    function toggleBrush() {
+        isBrush = !isBrush;
+        document.getElementById('brushBtn').className = isBrush ? 'tool-btn tool-active' : 'tool-btn';
+        document.getElementById('brushBtn').innerText = isBrush ? '🖌 Selective Brightness: ON' : '🖌 Selective Brightness: OFF';
+    }
+
+    function handlePaint(e) {
+        if(!isBrush || (e.buttons !== 1 && !e.touches)) return;
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = (cx - r.left) * (canvas.width / r.width);
+        const y = (cy - r.top) * (canvas.height / r.height);
+        
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI*2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+    }
+
+    canvas.addEventListener('mousemove', handlePaint);
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handlePaint(e); }, { passive: false });
+
+    function exportHQ() {
+        const link = document.createElement('a');
+        link.download = 'MU_GOD_LEVEL_' + Date.now() + '.png';
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+    }
+</script>
+</body>
+</html>
